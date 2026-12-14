@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="manifest" id="mf" href="manifest.webmanifest">
 <style>
   html,body{margin:0;height:100%;background:#2B2E36;font-family:-apple-system,system-ui,Helvetica,Arial,sans-serif}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F6F7F8}
@@ -37,14 +36,10 @@
   try { if (k) localStorage.setItem('rm_k', k); else k = localStorage.getItem('rm_k') || ''; } catch (e) {}
   if (!k) { document.getElementById('msg').textContent = 'Abre el enlace personal que te dieron en la oficina para instalar la app.'; return; }
 
-  // El ícono instalado abre siempre la ruta de este conductor.
-  var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
-  var mf = { name: 'Rutas Manro', short_name: 'Rutas Manro', id: base + '?k=' + k, start_url: base + '?k=' + encodeURIComponent(k), scope: base,
-    display: 'standalone', orientation: 'portrait', background_color: '#2B2E36', theme_color: '#2B2E36',
-    icons: [ { src: base + 'icon-192.png', sizes: '192x192', type: 'image/png' },
-             { src: base + 'icon-512.png', sizes: '512x512', type: 'image/png' },
-             { src: base + 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' } ] };
-  document.getElementById('mf').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(mf));
+  // iPhone: sin manifest, el ícono guarda la dirección completa (con la clave) al agregarlo a inicio.
+  // Android: manifest normal; la app instalada recupera la clave guardada en el celular.
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
 
   var f = document.createElement('iframe');
   f.id = 'app'; f.title = 'Rutas Manro'; f.allow = 'camera; geolocation';
@@ -60,7 +55,6 @@
   var visto = false; try { visto = localStorage.getItem('rm_tip') === '1'; } catch (e) {}
   document.getElementById('x').onclick = function(){ tip.style.display = 'none'; try { localStorage.setItem('rm_tip', '1'); } catch (e) {} };
   if (standalone || visto) return;
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   if (ios) { txt.textContent = 'Toca Compartir y luego «Agregar a inicio».'; tip.style.display = 'flex'; }
   var evt = null;
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); evt = e; txt.textContent = 'Queda en tu celular como una app.'; inst.hidden = false; tip.style.display = 'flex'; });
