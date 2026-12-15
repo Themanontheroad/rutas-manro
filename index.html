@@ -43,7 +43,14 @@
 
   var f = document.createElement('iframe');
   f.id = 'app'; f.title = 'Rutas Manro'; f.allow = 'camera; geolocation';
-  f.src = APP + '?k=' + encodeURIComponent(k);
+  var t = ''; try { t = localStorage.getItem('rm_t') || ''; } catch (e) {}
+  f.src = APP + '?k=' + encodeURIComponent(k) + (t ? '&t=' + encodeURIComponent(t) : '');
+  // La app avisa cuando se entra con la contraseña (sello, no la contraseña) para recordarlo en este celular.
+  window.addEventListener('message', function(e){
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+    var v = e.data && e.data.rmTok; if (typeof v !== 'string' || v.length > 100) return;
+    try { if (v) localStorage.setItem('rm_t', v); else localStorage.removeItem('rm_t'); } catch (err) {}
+  });
   f.onload = function(){ var s = document.getElementById('splash'); if (s) s.remove(); };
   document.body.appendChild(f);
 
